@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Barvy: holubí šedá, zelená, teplá bílá. Kontrast laděný pro čtení na slunci. ── */
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #efece4;
+  --ink: #1b2227;
+  --muted: #55616b;
+  --line: #dcd7cb;
+  --primary: #256b4a;
+  --primary-strong: #1c5539;
+  --on-primary: #ffffff;
+  --primary-soft: #e0efe6;
+  --dove: #5b6b7a;
+  --dove-soft: #e6eaee;
+  --accent: #6a5a9c; /* duhový lesk holubího krku – jen na odznaky a oslavy */
+  --accent-soft: #ece9f5;
+  --critical: #c22a2a;
+  --critical-soft: #fbe6e3;
+  --urgent: #c2600a;
+  --urgent-soft: #fcebd9;
+  --normal: #2a6fae;
+  --normal-soft: #e2eef8;
+  --watch: #66737e;
+  --watch-soft: #e9ecef;
+  --bronze: #a56a43;
+  --silver: #7f8c98;
+  --gold: #b98a1d;
+  --platinum: #5e9c94;
+  --shadow: 0 1px 2px rgb(27 34 39 / 0.06), 0 4px 16px rgb(27 34 39 / 0.06);
+  color-scheme: light;
+}
+.dark {
+  --bg: #13171a;
+  --surface: #1c2226;
+  --surface-2: #252d32;
+  --ink: #eef0ec;
+  --muted: #a3aeb6;
+  --line: #333d44;
+  --primary: #4fb783;
+  --primary-strong: #6ac797;
+  --on-primary: #0c1a13;
+  --primary-soft: #1d3329;
+  --dove: #a9b7c4;
+  --dove-soft: #283138;
+  --accent: #a99be0;
+  --accent-soft: #2b2740;
+  --critical: #f0716a;
+  --critical-soft: #3d2020;
+  --urgent: #f0a04e;
+  --urgent-soft: #3b2a17;
+  --normal: #6fb1e8;
+  --normal-soft: #1b2d3d;
+  --watch: #9aa6b0;
+  --watch-soft: #2a3238;
+  --bronze: #c98d66;
+  --silver: #aab5bf;
+  --gold: #e0b443;
+  --platinum: #86c9c0;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-dove: var(--dove);
+  --color-dove-soft: var(--dove-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+  --color-urgent: var(--urgent);
+  --color-urgent-soft: var(--urgent-soft);
+  --color-normal: var(--normal);
+  --color-normal-soft: var(--normal-soft);
+  --color-watch: var(--watch);
+  --color-watch-soft: var(--watch-soft);
+  --color-bronze: var(--bronze);
+  --color-silver: var(--silver);
+  --color-gold: var(--gold);
+  --color-platinum: var(--platinum);
+  --shadow-card: var(--shadow);
+  --font-sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button, a, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3 { text-wrap: balance; }
+.tabular { font-variant-numeric: tabular-nums; }
+.safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-t { padding-top: env(safe-area-inset-top, 0px); }
+
+/* zápatí stránky nesmí zalézt pod vystouplé tlačítko „Nahlásit" ve spodní navigaci */
+.hs-has-nav .hs-footer { padding-bottom: 2.25rem; }
+
+/* ── Leaflet v našich barvách ── */
+.leaflet-container { font-family: var(--font-sans); background: var(--surface-2); }
+.dark .leaflet-tile-pane { filter: brightness(0.72) contrast(1.1) saturate(0.8); }
+.leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--surface) 85%, transparent) !important; color: var(--muted) !important; }
+.leaflet-control-attribution a { color: var(--muted) !important; }
+.hs-pin { display: grid; place-items: center; }
+.hs-pin > span {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+  background: var(--pin, var(--dove)); border: 2.5px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.hs-pin > span > svg { transform: rotate(45deg); width: 17px; height: 17px; color: #fff; }
+.hs-pin.pulse > span { animation: hs-pulse 1.6s ease-out infinite; }
+.hs-me { width: 18px; height: 18px; border-radius: 50%; background: #2a6fae; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(42 111 174 / 0.25); }
+@keyframes hs-pulse { 0% { box-shadow: 0 0 0 0 rgb(194 42 42 / 0.55); } 100% { box-shadow: 0 0 0 16px rgb(194 42 42 / 0); } }
+
+/* ── Animace ── */
+@keyframes hs-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes hs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hs-pop { 0% { transform: scale(0.6) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.08) rotate(3deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes hs-float { 0% { transform: translateY(-10px) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.anim-sheet { animation: hs-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.anim-fade { animation: hs-fade-in 0.18s ease-out; }
+.anim-pop { animation: hs-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.anim-float { animation: hs-float 0.7s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,32 @@
+# Denní keep-alive: Supabase Free pozastaví projekt po 7 dnech bez provozu.
+# Zavolání health-stats udrží projekt vzhůru, zkontroluje úložiště (upozornění adminovi na 80 %)
+# a jako pojistku pustí i eskalace (kdyby pg_cron neběžel).
+name: Keep-alive
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # každý den 5:17 UTC
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Zavolat health-stats
+        env:
+          FUNCTIONS_URL: ${{ secrets.SUPABASE_FUNCTIONS_URL }}
+        run: |
+          set -euo pipefail
+          body=$(curl --fail --silent --show-error --max-time 60 --retry 3 --retry-delay 20 "$FUNCTIONS_URL/health-stats")
+          echo "$body" | jq '{ok, cases_total, cases_open, released, volunteers, storage}'
+          test "$(echo "$body" | jq -r .ok)" = "true"
+          pct=$(echo "$body" | jq -r .storage.percent)
+          if [ "$pct" -ge 80 ]; then echo "::warning::Úložiště Supabase je z ${pct} % plné."; fi
+      - name: Pojistka – eskalace a souhrny
+        env:
+          FUNCTIONS_URL: ${{ secrets.SUPABASE_FUNCTIONS_URL }}
+          ENGINE_SECRET: ${{ secrets.ENGINE_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 -X POST "$FUNCTIONS_URL/escalate-cases" \
+            -H "Content-Type: application/json" -H "x-engine-secret: $ENGINE_SECRET" -d '{}' | jq .

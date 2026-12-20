@@ -1,0 +1,50 @@
+# Týdenní záloha databáze jako artifact (uchová se 90 dní).
+# POZOR: záloha obsahuje osobní údaje (kontakty nálezců, přesné polohy). Repozitář MUSÍ být soukromý.
+# Doporučeno: nastavte secret BACKUP_PASSPHRASE – záloha se pak zašifruje (AES-256, gpg).
+name: Záloha databáze
+
+on:
+  schedule:
+    - cron: "23 2 * * 1" # každé pondělí 2:23 UTC
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Export databáze
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir backup
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --data-only --use-copy
+          # účty (auth) – kvůli obnově přihlášení
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/auth.sql --data-only --use-copy --schema auth
+          tar -czf "holubi-strazci-$(date +%F).tar.gz" backup
+          ls -lh *.tar.gz
+      - name: Zašifrovat (pokud je nastaveno heslo)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -n "$BACKUP_PASSPHRASE" ]; then
+            for f in *.tar.gz; do
+              gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" "$f" && rm "$f"
+            done
+          else
+            echo "::warning::BACKUP_PASSPHRASE není nastaven – záloha se ukládá nešifrovaná."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zaloha-db-${{ github.run_id }}
+          path: |
+            *.tar.gz
+            *.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
